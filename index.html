@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мини-приложение</title>
+<script src="https://telegram.org/js/telegram-web-app.js" async></script>
+<style>
+:root{--c:#b8405e;--s:#fdeef1;--a:#ffc857;--i:#23181c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--s);color:var(--i);font:17px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+#app{max-width:520px;margin:auto;min-height:100vh;display:flex;flex-direction:column}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.hero{background:var(--c);color:#fff;padding:34px 22px 70px;text-align:center;position:relative;overflow:hidden}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:#ffffff1c}
+.hero:before{width:260px;height:260px;left:-110px;top:-90px}.hero:after{width:200px;height:200px;right:-80px;bottom:-60px}
+.arch{position:relative;z-index:1;width:150px;height:178px;margin:0 auto 20px;border-radius:80px 80px 26px 26px;background:#fff;display:grid;place-items:center;font-size:78px;box-shadow:0 14px 34px #0003}
+h1{position:relative;z-index:1;margin:0 0 8px;font-size:33px;line-height:1.08;font-weight:800}.hero p{position:relative;z-index:1;margin:0;font-size:18px}
+.card{background:#fff;border-radius:30px 30px 0 0;margin-top:-34px;position:relative;z-index:2;padding:26px 20px 30px;flex:1}
+.ab{display:flex;gap:14px;align-items:center;padding:12px 0}.ab span{flex:none;width:50px;height:50px;border-radius:16px;background:var(--s);display:grid;place-items:center;font-size:25px}
+.big{display:block;width:100%;min-height:58px;border-radius:18px;background:var(--c);color:#fff;font-weight:700;font-size:19px;margin-top:18px;padding:14px 12px;text-align:center;text-decoration:none}
+.big:disabled{opacity:.35}.big:active{transform:scale(.98)}.big.w{background:#fff;color:var(--c)}
+.top{display:flex;align-items:center;gap:12px;padding:16px 20px 6px}.back{width:46px;height:46px;border-radius:50%;background:#fff;font-size:22px}
+.bar{flex:1;height:9px;border-radius:9px;background:#fff;overflow:hidden}.bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.st{padding:12px 20px 140px}h2{font-size:27px;line-height:1.15;margin:10px 0 6px}.hint{margin:0 0 14px;opacity:.7}
+.o{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;margin-top:11px;padding:11px 15px;border-radius:20px;background:#fff;text-align:left;border:3px solid transparent;font-weight:600}
+.o em{font-style:normal;font-size:31px;flex:none;width:42px;text-align:center}.o b{margin-left:auto;font-size:15px;color:var(--c);white-space:nowrap}.o.on{border-color:var(--c)}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -6px 22px #0001}.foot div{max-width:520px;margin:auto;padding:12px 20px 18px}.foot p{margin:0;font-weight:700;font-size:19px}.foot .big{margin-top:8px}
+.sum{background:var(--c);color:#fff;border-radius:26px;padding:24px 20px;text-align:center;margin:6px 0 16px}.sum strong{display:block;font-size:40px;line-height:1.1}.sum.t strong{font-size:27px;margin-bottom:8px}
+.r{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid #0001}.r span{opacity:.65}.r b{text-align:right}
+label{display:block;margin-top:14px;font-weight:600}input,textarea{display:block;width:100%;margin-top:6px;border:2px solid #0000001a;border-radius:16px;padding:13px;background:#fff}
+.note{font-size:14px;opacity:.7;margin:14px 0 0;text-align:center}.ok{white-space:pre-wrap;background:#fff;border-radius:18px;padding:16px;margin-top:14px;overflow-wrap:anywhere}
+</style></head><body><div id="app"></div>
+<script>
+const $=document.getElementById('app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+let D,n=-1,A=[],F={name:'',when:'',wish:''};
+const num=x=>Math.round(x).toLocaleString('ru-RU'),quiz=()=>!!D.results;
+const pick=()=>D.steps.map((s,i)=>(A[i]||[]).map(j=>s.opts[j])),names=i=>pick()[i].map(o=>o.t).join(', ')||'нет';
+const total=()=>{const o=pick().flat();return o.reduce((a,x)=>a+(x.p||0),0)*o.reduce((a,x)=>a*(x.m||1),1)};
+const result=()=>{const k=pick().flat().reduce((a,x)=>a+(x.s||0),0);return [...D.results].sort((a,b)=>b.min-a.min).find(r=>k>=r.min)||D.results[0]};
+const price=o=>!quiz()&&o.p?'+'+num(o.p)+' '+esc(D.unit):'';
+function text(){const l=[D.name+': заявка',''];if(quiz())l.push('Результат: '+result().t);else{D.steps.forEach((s,i)=>l.push(s.q.replace(/\?$/,'')+': '+names(i)));l.push('','Примерно: '+num(total())+' '+D.unit)}
+ l.push('','Имя: '+F.name);if(F.when)l.push('Когда: '+F.when);if(F.wish)l.push('Пожелания: '+F.wish);return l.join('\n')}
+function go(k){n=k;draw();scrollTo(0,0)}
+function draw(){const S=D.steps,h=[];
+ if(n<0)h.push(`<div class="hero"><div class="arch">${esc(D.emoji)}</div><h1>${esc(D.name)}</h1><p>${esc(D.tag)}</p></div><div class="card">${D.about.map(a=>`<div class="ab"><span>${esc(a[0])}</span>${esc(a[1])}</div>`).join('')}<button class="big" data-go="0">${esc(D.start)}</button></div>`);
+ else{h.push(`<div class="top"><button class="back" data-go="${n-1}" aria-label="Назад">←</button><div class="bar"><i style="width:${Math.min(100,(n+1)/(S.length+1)*100)}%"></i></div></div><div class="st">`);
+ if(n<S.length){const s=S[n],v=A[n]||[];h.push(`<h2>${esc(s.q)}</h2><p class="hint">${esc(s.hint||(s.multi?'Можно выбрать несколько или ничего':'Выбери один вариант'))}</p>`,s.opts.map((o,j)=>`<button class="o ${v.includes(j)?'on':''}" data-o="${j}" aria-pressed="${v.includes(j)}"><em>${esc(o.e)}</em><span>${esc(o.t)}</span><b>${price(o)}</b></button>`).join(''),`<div class="foot"><div>${quiz()?'':`<p>Примерно: ${num(total())} ${esc(D.unit)}</p>`}<button class="big" data-go="${n+1}" ${v.length||s.multi?'':'disabled'}>Дальше</button></div></div>`)}
+ else if(n===S.length){h.push(quiz()?`<h2>Твой результат</h2><div class="sum t"><strong>${esc(result().t)}</strong>${esc(result().d)}</div>`:`<h2>Готово!</h2><div class="sum">Примерно<strong>${num(total())} ${esc(D.unit)}</strong></div>`+S.map((s,i)=>`<div class="r"><span>${esc(s.q)}</span><b>${esc(names(i))}</b></div>`).join(''),`<label>Как тебя зовут?<input id="name" value="${esc(F.name)}" maxlength="60"></label><label>${esc(D.whenLabel||'На какой день?')}<input id="when" value="${esc(F.when)}" maxlength="60"></label><label>Пожелания<textarea id="wish" rows="2" maxlength="400">${esc(F.wish)}</textarea></label><button class="big" data-send ${F.name.trim()?'':'disabled'}>${esc(D.send)}</button>`,D.demo?`<p class="note">${quiz()?'Это пример теста.':'Цены для примера.'} Хозяйка поставит свои.</p>`:'')}
+ else{const t=text(),c=(D.contact||'').replace(/^@/,'');h.push(`<h2>Заявка готова</h2><div class="ok">${esc(t)}</div><a class="big" id="tg" href="${c?`https://t.me/${esc(c)}?text=`:'https://t.me/share/url?url='}${encodeURIComponent(t)}">Отправить в Телеграм</a><button class="big w" data-go="-1" data-new>На главную</button>`)}
+ h.push('</div>')}
+ $.innerHTML=h.join('')}
+$.onclick=e=>{const b=e.target.closest('button,a');if(!b)return;
+ if(b.id==='tg'){const w=window.Telegram&&Telegram.WebApp;if(w&&w.initData){e.preventDefault();w.openTelegramLink(b.href)}return}
+ if(b.dataset.o!=null){const j=+b.dataset.o,s=D.steps[n],v=A[n]||[],y=scrollY;A[n]=s.multi?(v.includes(j)?v.filter(x=>x!==j):[...v,j].sort()):[j];draw();scrollTo(0,y)}
+ else if(b.dataset.send!=null)go(D.steps.length+1);
+ else if(b.dataset.go!=null){if(b.dataset.new!=null){A=[];F={name:'',when:'',wish:''}}go(+b.dataset.go)}};
+$.oninput=e=>{if(e.target.id in F){F[e.target.id]=e.target.value;const b=document.querySelector('[data-send]');if(b)b.disabled=!F.name.trim()}};
+const s=document.createElement('script');s.src='data.js?v='+Date.now();
+s.onload=()=>{D=window.APP;document.title=D.name;const r=document.documentElement.style;r.setProperty('--c',D.colors[0]);r.setProperty('--s',D.colors[1]);r.setProperty('--a',D.colors[2]);draw();const t=()=>{try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(_){}};document.readyState==='complete'?t():addEventListener('load',t)};
+s.onerror=()=>{$.innerHTML='<div class="st"><h2>Не загрузилось. Открой ещё раз</h2></div>'};document.head.append(s);
+</script></body></html>
